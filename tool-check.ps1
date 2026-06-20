@@ -14,45 +14,42 @@ foreach ($tool in $tools) {
     Write-Output "------------------------------------------"
     Write-Output "Checking $tool..."
 
-    $check = Get-Command $tool -ErrorAction SilentlyContinue
-
-    if ($check) {
-        $output = & $tool "--version" 2>&1
-        $firstLine = $output[0]
-
-        if ($firstLine -match '([\d]+\.[\d]+\.[\d]+)') {
-            $version = $matches[1]
-        } else {
-            $version = $firstLine
-        }
-
-        Write-Output "[PASS] $tool is available. Version: $version"
+    $cmd = Get-Command $tool -ErrorAction SilentlyContinue
+    if ($cmd) {
+        $versionOutput = & $tool --version 2>&1
+        $versionLine = ($versionOutput | Select-Object -First 1).ToString().Trim()
+        Write-Output "[PASS] $tool is available. Version: $versionLine"
         $passed++
     } else {
-        Write-Output "[FAIL] $tool is not available."
-        $failed++
+        Write-Output "$tool is not available."
 
         if ($tool -eq "npm") {
-            Write-Output "Setting ExecutionPolicy to RemoteSigned..."
-            Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+            Write-Output "Attempting to set execution policy..."
+            Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+            $cmd = Get-Command $tool -ErrorAction SilentlyContinue
+            if ($cmd) {
+                $versionOutput = & $tool --version 2>&1
+                $versionLine = ($versionOutput | Select-Object -First 1).ToString().Trim()
+                Write-Output "[PASS] $tool is available. Version: $versionLine"
+                $passed++
+                continue
+            }
         }
 
         if ($Install) {
             Write-Output "Installing $tool..."
             switch ($tool) {
-                "node" { winget install --id OpenJS.NodeJS --accept-package-agreements }
-                "npm" { winget install --id OpenJS.NodeJS --accept-package-agreements }
-                "php" { winget install --id PHP.PHP --accept-package-agreements }
-                "python" { winget install --id Python.Python.3.13 --accept-package-agreements }
-                "uv" { powershell -NoProfile -Command "irm https://astral.sh/uv/install.ps1 | iex" }
-                "composer" {
-                    php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
-                    php composer-setup.php
-                    Remove-Item composer-setup.php
-                }
+                "node" { winget install OpenJS.NodeJS 2>&1 }
+                "npm" { winget install OpenJS.NodeJS 2>&1 }
+                "php" { winget install PHP.PHP 2>&1 }
+                "python" { winget install Python.Python.3 2>&1 }
+                "uv" { powershell -c "irm https://astral.sh/uv/install.ps1 | iex" 2>&1 }
+                "composer" { winget install Composer.Composer 2>&1 }
             }
-            if ($?) { Write-Output "$tool installed successfully." }
+            Write-Output "Installation of $tool completed."
         }
+
+        $failed++
     }
 }
 
