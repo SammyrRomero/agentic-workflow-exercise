@@ -1,0 +1,7 @@
+Member module:
+Add PSCA nr
+Add OSCA nr 
+Add OSCA nr date issued
+
+Reports module:
+Filter all members with the same month birthdays

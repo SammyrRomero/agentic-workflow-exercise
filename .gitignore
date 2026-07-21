@@ -1,0 +1,32 @@
+# PHP
+vendor/
+*.log
+*.cache
+
+# Node.js
+node_modules/
+dist/
+build/
+*.log
+
+# Environment
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# SQLite
+database/database.sqlite
+
+# Coverage
+coverage/
+apps/backend/coverage/
+apps/frontend/coverage/
